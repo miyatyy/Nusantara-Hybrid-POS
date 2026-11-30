@@ -341,6 +341,13 @@ class LocalKitchenBridge extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Clears all locally cached orders for the active tenant (e.g. clean demo start)
+  Future<void> clearLocalOrders() async {
+    _localOrders.clear();
+    await _saveOfflineTransactions();
+    notifyListeners();
+  }
+
   /// Save offline transactions to SharedPreferences (tenant-scoped)
   Future<void> _saveOfflineTransactions() async {
     try {

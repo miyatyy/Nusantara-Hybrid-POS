@@ -376,25 +376,6 @@ class _CustomerRoleScreenState extends State<CustomerRoleScreen> {
     return list;
   }
 
-  PosTransaction _createSampleOrder() {
-    return PosTransaction(
-      id: 'TX-DEMO-001',
-      timestamp: DateTime.now(),
-      items: const [],
-      subtotal: 45000,
-      tax: 4500,
-      total: 49500,
-      paymentMethod: 'QRIS',
-      cashReceived: 49500,
-      changeAmount: 0,
-      queueNumber: '#001',
-      orderMode: 'Dine In',
-      kitchenStatus: 'cooking',
-      estimatedPrepMinutes: 8,
-      trackingToken: 'DEMO-TRACKER-123',
-    );
-  }
-
   // 2. Customer Dashboard & Live Order Tracking
   Widget _buildDashboard() {
     final allOrders = _mergeAllOrders();
@@ -595,7 +576,15 @@ class _CustomerRoleScreenState extends State<CustomerRoleScreen> {
                 HapticFeedback.lightImpact();
                 final orderToOpen = activeOrdersToDisplay.isNotEmpty
                     ? activeOrdersToDisplay.first
-                    : (allOrders.isNotEmpty ? allOrders.first : _createSampleOrder());
+                    : (allOrders.isNotEmpty ? allOrders.first : null);
+                if (orderToOpen == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Belum ada pesanan. Silakan buat pesanan terlebih dahulu di Kasir.'),
+                    ),
+                  );
+                  return;
+                }
                 final queueInt = int.tryParse(orderToOpen.queueNumber.replaceAll('#', '')) ?? 1;
                 Navigator.push(
                   context,

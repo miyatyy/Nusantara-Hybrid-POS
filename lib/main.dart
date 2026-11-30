@@ -508,6 +508,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                 await CustomerDirectoryService().reloadForTenant();
                                 await LocalKitchenBridge().reloadForTenant();
                                 await OfflineOutboxService().reloadForTenant();
+                                if (EmailAuthService().tenantId == 'demo_tenant') {
+                                  await LocalKitchenBridge().clearLocalOrders();
+                                  await OfflineOutboxService().clearQueue();
+                                  await FirestoreService().resetDemoActivityToClean();
+                                }
                                 FirestoreService().seedInitialDataIfEmpty();
                                 if (mounted) setState(() {});
                               },

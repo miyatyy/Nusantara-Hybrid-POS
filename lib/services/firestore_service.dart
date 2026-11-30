@@ -568,10 +568,76 @@ class FirestoreService {
     ),
   ];
 
+  static const List<String> _seededTxIds = [
+    'TX-1001',
+    'TX-1002',
+    'TX-1003',
+    'TX-1004',
+    'TX-1005',
+    'TX-1006',
+  ];
+
+  static const List<String> _seededExpenseIds = [
+    'EXP-101',
+    'EXP-102',
+    'EXP-103',
+    'EXP-104',
+    'EXP-105',
+    'EXP-106',
+    'EXP-107',
+    'EXP-108',
+    'EXP-109',
+    'EXP-110',
+  ];
+
+  /// Removes legacy pre-seeded sample transactions/expenses from `demo_tenant`
+  /// while keeping any real orders created by the judge during their session.
+  Future<void> _purgeLegacySeededDemoActivity() async {
+    if (EmailAuthService().tenantId != 'demo_tenant') return;
+    try {
+      final batch = _db.batch();
+      for (final id in _seededTxIds) {
+        batch.delete(_transactionsRef.doc(id));
+      }
+      for (final id in _seededExpenseIds) {
+        batch.delete(_expensesRef.doc(id));
+      }
+      await batch.commit();
+    } catch (e) {
+      debugPrint('[FirestoreService] Purge legacy demo seed notice: $e');
+    }
+  }
+
+  /// Clears all activity collections (`transactions`, `expenses`, `procurement_logs`)
+  /// for `demo_tenant` so a judge login always starts completely empty.
+  Future<void> resetDemoActivityToClean() async {
+    if (EmailAuthService().tenantId != 'demo_tenant') return;
+    try {
+      for (final col in [_transactionsRef, _expensesRef, _procurementRef]) {
+        final snap = await col.get();
+        if (snap.docs.isEmpty) continue;
+        final batch = _db.batch();
+        for (final doc in snap.docs) {
+          batch.delete(doc.reference);
+        }
+        await batch.commit();
+      }
+      debugPrint('[FirestoreService] Demo tenant activity reset to pure empty.');
+    } catch (e) {
+      debugPrint('[FirestoreService] Reset demo activity notice: $e');
+    }
+  }
+
   Future<void> seedInitialDataIfEmpty() async {
     try {
-      // Check and seed initial expenses if empty
-      await _seedInitialExpensesIfEmpty();
+      final isDemoTenant = EmailAuthService().tenantId == 'demo_tenant';
+
+      // Never seed pre-processed expenses for the judge demo account
+      if (isDemoTenant) {
+        await _purgeLegacySeededDemoActivity();
+      } else {
+        await _seedInitialExpensesIfEmpty();
+      }
 
       final rawSnap = await _rawMaterialsRef.limit(1).get();
       if (rawSnap.docs.isNotEmpty) {
@@ -610,102 +676,104 @@ class FirestoreService {
         batch.set(_menuItemsRef.doc(m.id), m.toMap());
       }
 
-      // 3. Six past realistic transactions
-      final now = DateTime.now();
-      final sampleTxs = [
-        PosTransaction(
-          id: 'TX-1001',
-          timestamp: now.subtract(const Duration(hours: 5)),
-          items: [
-            OrderItem(menuItem: defaultSeedMenuItems[0], quantity: 2), // 2 Kopi Aren
-            OrderItem(menuItem: defaultSeedMenuItems[6], quantity: 1), // 1 Croissant
-          ],
-          subtotal: 68000,
-          tax: 6800,
-          total: 74800,
-          paymentMethod: 'QRIS',
-          cashReceived: 74800,
-          changeAmount: 0,
-          aiSource: 'IN_CLOUD',
-        ),
-        PosTransaction(
-          id: 'TX-1002',
-          timestamp: now.subtract(const Duration(hours: 4, minutes: 15)),
-          items: [
-            OrderItem(menuItem: defaultSeedMenuItems[4], quantity: 2), // 2 Nasi Ayam Matah
-            OrderItem(menuItem: defaultSeedMenuItems[3], quantity: 2), // 2 Teh Melati
-          ],
-          subtotal: 96000,
-          tax: 9600,
-          total: 105600,
-          paymentMethod: 'Cash',
-          cashReceived: 110000,
-          changeAmount: 4400,
-          aiSource: 'ON_DEVICE',
-        ),
-        PosTransaction(
-          id: 'TX-1003',
-          timestamp: now.subtract(const Duration(hours: 3)),
-          items: [
-            OrderItem(menuItem: defaultSeedMenuItems[8], quantity: 1), // 1 Paket Sarapan
-            OrderItem(menuItem: defaultSeedMenuItems[2], quantity: 1), // 1 Matcha Latte
-          ],
-          subtotal: 65000,
-          tax: 6500,
-          total: 71500,
-          paymentMethod: 'Card',
-          cashReceived: 71500,
-          changeAmount: 0,
-          aiSource: 'ON_DEVICE',
-        ),
-        PosTransaction(
-          id: 'TX-1004',
-          timestamp: now.subtract(const Duration(hours: 2, minutes: 30)),
-          items: [
-            OrderItem(menuItem: defaultSeedMenuItems[0], quantity: 3), // 3 Kopi Aren
-            OrderItem(menuItem: defaultSeedMenuItems[7], quantity: 2), // 2 Pisang Goreng
-          ],
-          subtotal: 102000,
-          tax: 10200,
-          total: 112200,
-          paymentMethod: 'QRIS',
-          cashReceived: 112200,
-          changeAmount: 0,
-          aiSource: 'IN_CLOUD',
-        ),
-        PosTransaction(
-          id: 'TX-1005',
-          timestamp: now.subtract(const Duration(hours: 1, minutes: 45)),
-          items: [
-            OrderItem(menuItem: defaultSeedMenuItems[5], quantity: 1), // 1 Nasgor Spesial
-            OrderItem(menuItem: defaultSeedMenuItems[0], quantity: 1), // 1 Kopi Aren
-          ],
-          subtotal: 54000,
-          tax: 5400,
-          total: 59400,
-          paymentMethod: 'Cash',
-          cashReceived: 60000,
-          changeAmount: 600,
-          aiSource: 'MANUAL',
-        ),
-        PosTransaction(
-          id: 'TX-1006',
-          timestamp: now.subtract(const Duration(minutes: 40)),
-          items: [
-            OrderItem(menuItem: defaultSeedMenuItems[8], quantity: 2), // 2 Paket Sarapan
-          ],
-          subtotal: 78000,
-          tax: 7800,
-          total: 85800,
-          paymentMethod: 'QRIS',
-          cashReceived: 85800,
-          changeAmount: 0,
-          aiSource: 'ON_DEVICE',
-        ),
-      ];
+      // 3. Six past realistic transactions (skip for demo_tenant so judges start pure empty)
+      if (!isDemoTenant) {
+        final now = DateTime.now();
+        final sampleTxs = [
+          PosTransaction(
+            id: 'TX-1001',
+            timestamp: now.subtract(const Duration(hours: 5)),
+            items: [
+              OrderItem(menuItem: defaultSeedMenuItems[0], quantity: 2), // 2 Kopi Aren
+              OrderItem(menuItem: defaultSeedMenuItems[6], quantity: 1), // 1 Croissant
+            ],
+            subtotal: 68000,
+            tax: 6800,
+            total: 74800,
+            paymentMethod: 'QRIS',
+            cashReceived: 74800,
+            changeAmount: 0,
+            aiSource: 'IN_CLOUD',
+          ),
+          PosTransaction(
+            id: 'TX-1002',
+            timestamp: now.subtract(const Duration(hours: 4, minutes: 15)),
+            items: [
+              OrderItem(menuItem: defaultSeedMenuItems[4], quantity: 2), // 2 Nasi Ayam Matah
+              OrderItem(menuItem: defaultSeedMenuItems[3], quantity: 2), // 2 Teh Melati
+            ],
+            subtotal: 96000,
+            tax: 9600,
+            total: 105600,
+            paymentMethod: 'Cash',
+            cashReceived: 110000,
+            changeAmount: 4400,
+            aiSource: 'ON_DEVICE',
+          ),
+          PosTransaction(
+            id: 'TX-1003',
+            timestamp: now.subtract(const Duration(hours: 3)),
+            items: [
+              OrderItem(menuItem: defaultSeedMenuItems[8], quantity: 1), // 1 Paket Sarapan
+              OrderItem(menuItem: defaultSeedMenuItems[2], quantity: 1), // 1 Matcha Latte
+            ],
+            subtotal: 65000,
+            tax: 6500,
+            total: 71500,
+            paymentMethod: 'Card',
+            cashReceived: 71500,
+            changeAmount: 0,
+            aiSource: 'ON_DEVICE',
+          ),
+          PosTransaction(
+            id: 'TX-1004',
+            timestamp: now.subtract(const Duration(hours: 2, minutes: 30)),
+            items: [
+              OrderItem(menuItem: defaultSeedMenuItems[0], quantity: 3), // 3 Kopi Aren
+              OrderItem(menuItem: defaultSeedMenuItems[7], quantity: 2), // 2 Pisang Goreng
+            ],
+            subtotal: 102000,
+            tax: 10200,
+            total: 112200,
+            paymentMethod: 'QRIS',
+            cashReceived: 112200,
+            changeAmount: 0,
+            aiSource: 'IN_CLOUD',
+          ),
+          PosTransaction(
+            id: 'TX-1005',
+            timestamp: now.subtract(const Duration(hours: 1, minutes: 45)),
+            items: [
+              OrderItem(menuItem: defaultSeedMenuItems[5], quantity: 1), // 1 Nasgor Spesial
+              OrderItem(menuItem: defaultSeedMenuItems[0], quantity: 1), // 1 Kopi Aren
+            ],
+            subtotal: 54000,
+            tax: 5400,
+            total: 59400,
+            paymentMethod: 'Cash',
+            cashReceived: 60000,
+            changeAmount: 600,
+            aiSource: 'MANUAL',
+          ),
+          PosTransaction(
+            id: 'TX-1006',
+            timestamp: now.subtract(const Duration(minutes: 40)),
+            items: [
+              OrderItem(menuItem: defaultSeedMenuItems[8], quantity: 2), // 2 Paket Sarapan
+            ],
+            subtotal: 78000,
+            tax: 7800,
+            total: 85800,
+            paymentMethod: 'QRIS',
+            cashReceived: 85800,
+            changeAmount: 0,
+            aiSource: 'ON_DEVICE',
+          ),
+        ];
 
-      for (final tx in sampleTxs) {
-        batch.set(_transactionsRef.doc(tx.id), tx.toMap());
+        for (final tx in sampleTxs) {
+          batch.set(_transactionsRef.doc(tx.id), tx.toMap());
+        }
       }
 
       await batch.commit();
