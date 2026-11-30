@@ -436,7 +436,37 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
+
+                  // 1-Tap Judge Demo Sign-In (Isolated Demo Tenant for Evaluation)
+                  SizedBox(
+                    width: double.infinity,
+                    height: 46,
+                    child: ElevatedButton.icon(
+                      onPressed: (_isSending || _isVerifying)
+                          ? null
+                          : () async {
+                              HapticFeedback.lightImpact();
+                              setState(() => _isVerifying = true);
+                              await _auth.signInJudgeDemo();
+                              if (!mounted) return;
+                              setState(() => _isVerifying = false);
+                              widget.onLoginSuccess?.call();
+                            },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.goldenAmber,
+                        foregroundColor: AppTheme.darkNavy,
+                        elevation: 1.5,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      ),
+                      icon: const Icon(Icons.workspace_premium_rounded, size: 20, color: AppTheme.darkNavy),
+                      label: const Text(
+                        'Judge Demo Sign-In (1-Tap)',
+                        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
 
                   // Exempt Queue Display Shortcut (No Login Required)
                   SizedBox(

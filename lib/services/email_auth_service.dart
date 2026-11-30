@@ -298,6 +298,60 @@ class EmailAuthService extends ChangeNotifier {
     } catch (_) {}
   }
 
+  /// 1-Tap isolated demo login exclusively for hackathon judges (`judge.demo@nusantarapos.app`).
+  Future<void> signInJudgeDemo() async {
+    const demoEmail = 'judge.demo@nusantarapos.app';
+    const demoName = 'Hackathon Judge';
+
+    _loggedInEmail = demoEmail;
+    _loggedInName = demoName;
+    _pendingOtpCode = null;
+    _pendingOtpEmail = null;
+    _pendingOtpExpiry = null;
+
+    String activeStoreName = 'Nusantara POS Demo Café';
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_kLoggedInEmail, _loggedInEmail);
+      await prefs.setString(_kLoggedInName, _loggedInName);
+      final savedStore = prefs.getString('settings_store_name')?.trim() ?? '';
+      if (savedStore.isNotEmpty) activeStoreName = savedStore;
+    } catch (_) {}
+
+    try {
+      final docRef = FirebaseFirestore.instance.collection('tenants').doc(tenantId);
+      final snap = await docRef.get().timeout(const Duration(seconds: 3));
+      final nowIso = DateTime.now().toIso8601String();
+      if (!snap.exists) {
+        await docRef.set({
+          'tenantId': tenantId,
+          'ownerEmail': _loggedInEmail,
+          'ownerName': _loggedInName,
+          'storeName': activeStoreName,
+          'status': 'ACTIVE',
+          'plan': 'PRO',
+          'limits': {
+            'allowAi': true,
+            'allowWhatsApp': true,
+            'allowKitchen': true,
+            'allowQueue': true,
+            'allowCloudBackup': true,
+            'maxOrdersPerDay': 0,
+          },
+          'createdAt': nowIso,
+          'lastActiveAt': nowIso,
+        });
+      } else {
+        await docRef.set({
+          'lastActiveAt': nowIso,
+        }, SetOptions(merge: true));
+      }
+      _startListeningTenantLimits();
+    } catch (_) {}
+
+    notifyListeners();
+  }
+
   Future<void> logout() async {
     await _tenantSub?.cancel();
     _tenantSub = null;

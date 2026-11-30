@@ -72,8 +72,8 @@ flutter run
 ```
 
 ### Judging Test Guide
-1. **Sign In or Open Queue Display**:
-   - Sign in via **Email OTP** (preview OTP code is displayed if Gmail App Password is not configured), or tap **Open Queue Display (No Login Required)** to jump straight to the customer waiting board.
+1. **Sign In (1-Tap Judge Demo or Email OTP)**:
+   - Tap **Judge Demo Sign-In (1-Tap)** (`judge.demo@nusantarapos.app`) for instant isolated evaluation access without waiting for an OTP email, sign in via **Email OTP** (preview OTP code is displayed if Gmail App Password is not configured), or tap **Open Queue Display (No Login Required)** to jump straight to the customer waiting board.
 2. **Switch Between All 5 Roles via the Sidebar**:
    - Open the top-left **Navigation Drawer (☰)** to switch seamlessly between:
      1. **Cashier (POS Master)**
