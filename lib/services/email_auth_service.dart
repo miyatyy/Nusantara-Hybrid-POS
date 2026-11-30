@@ -33,6 +33,8 @@ class EmailAuthService extends ChangeNotifier {
   static const String _kGmailAppPassword = 'pos_auth_gmail_app_password';
 
   static const String defaultSenderEmail = 'mnurmiyaty2@gmail.com';
+  static const String demoEmail = 'judge@nusantarapos.demo';
+  static const String demoOtp = '123456';
 
   String _loggedInEmail = '';
   String _loggedInName = '';
@@ -69,9 +71,10 @@ class EmailAuthService extends ChangeNotifier {
   bool get hasGmailAppPassword => _gmailAppPassword.replaceAll(' ', '').trim().length >= 16;
 
   /// Sanitized per-account tenant ID derived from logged-in email
-  /// (e.g. `mnurmiyaty2@gmail.com` -> `mnurmiyaty2_gmail_com`).
+  /// (e.g. `judge@nusantarapos.demo` -> `demo_tenant`).
   String get tenantId {
     if (_loggedInEmail.isEmpty) return 'default_store';
+    if (_loggedInEmail.toLowerCase() == demoEmail) return 'demo_tenant';
     return _loggedInEmail.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '_');
   }
 
@@ -143,6 +146,19 @@ class EmailAuthService extends ChangeNotifier {
       );
     }
 
+    // Static Judge Demo Bypass: skip real SMTP so OTP step works even offline
+    if (cleanEmail == demoEmail) {
+      _pendingOtpEmail = demoEmail;
+      _pendingOtpCode = demoOtp;
+      _pendingOtpExpiry = DateTime.now().add(const Duration(minutes: 30));
+      return const OtpDispatchResult(
+        success: true,
+        sentViaGmail: false,
+        devPreviewCode: demoOtp,
+        message: 'Demo Judge OTP ready: $demoOtp',
+      );
+    }
+
     final rnd = math.Random.secure();
     final code = (100000 + rnd.nextInt(900000)).toString();
     _pendingOtpEmail = cleanEmail;
@@ -182,6 +198,13 @@ class EmailAuthService extends ChangeNotifier {
     );
   }
 
+  /// Alias for [requestOtp].
+  Future<OtpDispatchResult> sendOtp({
+    required String recipientEmail,
+    String storeName = 'Nusantara Hybrid POS',
+  }) =>
+      requestOtp(recipientEmail: recipientEmail, storeName: storeName);
+
   /// Verifies 6-digit OTP and persists 1-time auto-save login session.
   Future<bool> verifyOtp({
     required String email,
@@ -190,6 +213,11 @@ class EmailAuthService extends ChangeNotifier {
   }) async {
     final cleanEmail = email.trim().toLowerCase();
     final cleanCode = code.trim();
+
+    if (cleanEmail == demoEmail && cleanCode == demoOtp) {
+      await loginAsDemoJudge();
+      return true;
+    }
 
     if (_pendingOtpEmail != cleanEmail || _pendingOtpCode == null || _pendingOtpExpiry == null) {
       return false;
@@ -298,13 +326,10 @@ class EmailAuthService extends ChangeNotifier {
     } catch (_) {}
   }
 
-  /// 1-Tap isolated demo login exclusively for hackathon judges (`judge.demo@nusantarapos.app`).
-  Future<void> signInJudgeDemo() async {
-    const demoEmail = 'judge.demo@nusantarapos.app';
-    const demoName = 'Hackathon Judge';
-
+  /// Instant 1-tap authentication for hackathon judges (`judge@nusantarapos.demo`, `demo_tenant`).
+  Future<void> loginAsDemoJudge() async {
     _loggedInEmail = demoEmail;
-    _loggedInName = demoName;
+    _loggedInName = 'Hackathon Judge';
     _pendingOtpCode = null;
     _pendingOtpEmail = null;
     _pendingOtpExpiry = null;
@@ -351,6 +376,9 @@ class EmailAuthService extends ChangeNotifier {
 
     notifyListeners();
   }
+
+  /// Alias for [loginAsDemoJudge].
+  Future<void> signInJudgeDemo() => loginAsDemoJudge();
 
   Future<void> logout() async {
     await _tenantSub?.cancel();

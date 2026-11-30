@@ -737,5 +737,27 @@ void main() {
     await auth.logout();
     expect(auth.isLoggedIn, false);
     expect(auth.tenantId, 'default_store');
+
+    // Static Judge Demo Bypass verification
+    final demoOtpRes = await auth.requestOtp(recipientEmail: EmailAuthService.demoEmail);
+    expect(demoOtpRes.success, true);
+    expect(demoOtpRes.sentViaGmail, false);
+    expect(demoOtpRes.devPreviewCode, EmailAuthService.demoOtp);
+
+    final demoVerified = await auth.verifyOtp(
+      email: EmailAuthService.demoEmail,
+      code: EmailAuthService.demoOtp,
+    );
+    expect(demoVerified, true);
+    expect(auth.isLoggedIn, true);
+    expect(auth.loggedInEmail, EmailAuthService.demoEmail);
+    expect(auth.loggedInName, 'Hackathon Judge');
+    expect(auth.tenantId, 'demo_tenant');
+
+    await auth.logout();
+    await auth.loginAsDemoJudge();
+    expect(auth.isLoggedIn, true);
+    expect(auth.tenantId, 'demo_tenant');
+    await auth.logout();
   });
 }

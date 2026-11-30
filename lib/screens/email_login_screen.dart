@@ -438,31 +438,51 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
                   ),
                   const SizedBox(height: 14),
 
-                  // 1-Tap Judge Demo Sign-In (Isolated Demo Tenant for Evaluation)
+                  // Quick Demo Access (1-Tap Judge Demo Bypass)
                   SizedBox(
                     width: double.infinity,
-                    height: 46,
-                    child: ElevatedButton.icon(
+                    child: OutlinedButton(
                       onPressed: (_isSending || _isVerifying)
                           ? null
                           : () async {
                               HapticFeedback.lightImpact();
                               setState(() => _isVerifying = true);
-                              await _auth.signInJudgeDemo();
+                              await _auth.loginAsDemoJudge();
                               if (!mounted) return;
                               setState(() => _isVerifying = false);
                               widget.onLoginSuccess?.call();
                             },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.goldenAmber,
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: const Color(0xFFFFFBEB),
                         foregroundColor: AppTheme.darkNavy,
-                        elevation: 1.5,
+                        side: const BorderSide(color: AppTheme.goldenAmber, width: 1.5),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
-                      icon: const Icon(Icons.workspace_premium_rounded, size: 20, color: AppTheme.darkNavy),
-                      label: const Text(
-                        'Judge Demo Sign-In (1-Tap)',
-                        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.workspace_premium_rounded, size: 18, color: Color(0xFFD97706)),
+                              SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  'Quick Demo Access (No OTP Required)',
+                                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Demo login: ${EmailAuthService.demoEmail} • OTP: ${EmailAuthService.demoOtp}',
+                            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppTheme.slateMuted),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
                       ),
                     ),
                   ),
