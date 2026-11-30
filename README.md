@@ -1,89 +1,46 @@
-# Nusantara Hybrid POS
+Rewrite the entire `README.md` file in `D:\project-miya\nusantara_hybrid_pos_flutter` in clean, well-structured, judge-ready English for the Google **#BuildHybridAI 2026** hackathon submission. Also check `pubspec.yaml` and ensure `- assets/images/` is properly indented with 4 spaces under `assets:` so `flutter pub get` runs cleanly without YAML syntax errors.
 
-**AI-Powered, Blackout-Resilient 5-Role Point of Sale & Kitchen Ecosystem for F&B SMEs**  
-*Built for the **#BuildHybridAI 2026** Hackathon*
+Structure `README.md` with the following exact sections and technical facts:
 
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
-[![Firebase AI Logic](https://img.shields.io/badge/Firebase_AI_Logic-Gemini_Nano_%2B_Cloud-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/docs/ai-logic)
-[![Platform](https://img.shields.io/badge/Platform-Android_%7C_Web-15803D)](#)
+1. **Title & Badges**:
+   - Title: `# Nusantara Hybrid POS`
+   - Subtitle: **Unified 5-Role, Blackout-Resilient & Router-Free F&B POS Ecosystem Powered by Firebase AI Logic (On-Device Gemini Nano + Cloud Gemini)**
+   - Include clean text/markdown badges for: `Flutter & Dart`, `Firebase AI Logic (firebase_ai)`, `Firebase App Check`, `Cloud Firestore`, `Apache-2.0 License`, and `#BuildHybridAI 2026`.
 
----
+2. **Direct Download & Submission Links**:
+   - **Direct Android APK Download (v1.0.0):** `[Download app-release.apk (22.8 MB)](https://github.com/miyatyy/Nusantara-Hybrid-POS/releases/download/v1.0.0/app-release.apk)`
+   - **GitHub Repository:** `https://github.com/miyatyy/Nusantara-Hybrid-POS`
+   - **License:** Apache License 2.0 (`LICENSE`)
 
-## 1. Overview & Value Proposition
+3. **Problem & Router-Free Hybrid Architecture**:
+   - Explain the real-world SME problem: when power outages or unstable internet hit local cafés and restaurants, cloud-only POS apps freeze—and external Wi-Fi routers also shut down without electricity.
+   - Highlight **100% Router-Free Blackout Resilience**: Nusantara Hybrid POS requires **zero external Wi-Fi router**. The Cashier Android device operates as a self-contained edge hub running an embedded **local HTTP server (`Port 8765`)** and **UDP discovery beacon (`Port 8766`)** over a **direct device-to-device phone hotspot**, while printing receipts and kitchen tickets directly to battery-powered thermal printers via **Bluetooth ESC/POS** (with TCP `Port 9100` support).
+   - Once connectivity returns, offline transactions and inventory changes automatically reconcile to **Cloud Firestore** with idempotent deduplication.
 
-Food & Beverage (F&B) SMEs often suffer from unstable internet, missed kitchen tickets, and manual customer queue callouts. **Nusantara Hybrid POS** solves this by uniting **5 operational roles** inside a single Flutter & Firebase application that operates seamlessly **online, on local Wi-Fi during internet blackouts, and completely offline**:
+4. **Hybrid AI Implementation (`firebase_ai` SDK)**:
+   - Clearly document runtime usage of the official `firebase_ai` Flutter SDK:
+     - **On-Device AI (Gemini Nano via Firebase AI Logic):** Parses natural-language cashier orders (e.g., *"2 Palm Sugar Latte less ice, 1 Croissant, cash 100k"*), extracts modifiers, calculates totals/change, and automatically deducts Bill-of-Materials (BOM) raw ingredient stock in under 1 second—working 100% offline during total blackouts.
+     - **Cloud AI (Gemini via Firebase AI Logic):** Powers the **Analytics & AI** dashboard to analyze daily/weekly/monthly revenue, expenses, and net profit trends (`AI Business Insights`), and drafts personalized customer discount campaigns in the **AI WhatsApp Promo Broadcaster**.
 
-1. **Cashier (POS Master)** — AI natural-language/voice ordering, real-time BOM stock checks, Cash & Midtrans QRIS/Card checkout, Z-Report shift handover, and embedded Local LAN Master Server.
-2. **Kitchen Kanban (KDS)** — Real-time order pipeline (*Preparing → Cooking → Ready for Pickup → Completed*), single-print Kitchen Order Ticket (KOT) deduplication, and automated customer pickup alerts.
-3. **Queue Display (TV)** — Dual-column customer waiting board (*Preparing* & *Ready for Pickup*) with **2x English Text-to-Speech (TTS)** voice announcements and responsive phone/tablet layouts.
-4. **Customer Portal & Live Order Tracker** — Token-isolated real-time order progress tracker with live countdown ETA, kitchen stage stepper, and audible pickup chimes.
-5. **Auto-Print & Hardware Hub** — Direct **Bluetooth Classic SPP ESC/POS thermal printing (58mm & 80mm)** for receipts & Z-Reports even while offline, plus **Wi-Fi LAN (Port 9100)** subnet auto-discovery for kitchen printers.
+5. **Security & Stage One Compliance**:
+   - **Firebase App Check (`firebase_app_check`):** Activated at app startup (`main.dart`) using `AndroidDebugProvider` for Android testing and `ReCaptchaV3Provider` for Web to protect Cloud Firestore and AI endpoints.
+   - **Zero Hardcoded Secrets or PII:** All optional third-party keys (e.g., `RECAPTCHA_V3_SITE_KEY`, Midtrans Sandbox, WhatsApp Gateway, or SMTP settings) are injected at build time via `--dart-define` or entered by the user at runtime inside in-app Settings.
 
----
+6. **5 Unified Operational Roles (Single APK)**:
+   - List all 5 roles accessible via the top-left **Navigation Sidebar (`☰`)**:
+     1. **Role 1 — Cashier (POS Master):** AI Smart Order bar, quick prompt chips, BOM stock validation, cash/QRIS checkout, and instant Bluetooth receipt printing.
+     2. **Role 2 — Queue Display:** Real-time order queue board calling ready orders.
+     3. **Role 3 — Kitchen Kanban:** Live prep board with automatic kitchen ticket printing (`Pending` → `Cooking` → `Ready` → `Completed`).
+     4. **Role 4 — Customer Order Tracker:** Live customer status tracker with queue ETA, *"Load Latest Order"* demo helper, and automatic session lock upon order completion.
+     5. **Role 5 — Hardware & Auto-Print Hub:** Direct Bluetooth ESC/POS thermal printer pairing, local HTTP/UDP server diagnostics, and offline outbox sync monitor.
 
-## 2. How Firebase AI Logic & Hybrid AI Are Used
+7. **Quick 3-Minute Judging Test Guide**:
+   - **Step 1 — Install APK:** Download `app-release.apk` from the GitHub Releases link above and install on an Android device (Android 10+ recommended).
+   - **Step 2 — Instant Demo Sign-In (No Email OTP Needed):** Tap **Quick Demo Access (No OTP Required)** on the login screen, or sign in with `judge@nusantarapos.demo` using static OTP `123456` (works completely offline without needing email delivery).
+   - **Step 3 — Test On-Device AI Smart Order:** On Role 1 (Cashier), tap any quick prompt chip below the **AI Order** bar (e.g., `"2 Palm Sugar Latte less ice, 1 Croissant, cash 100k"`), tap **AI Order**, and complete **Pay / Checkout** to verify BOM stock deduction and queue number generation.
+   - **Step 4 — Test Multi-Role Sync via Sidebar (`☰`):** Switch to **Role 3: Kitchen Kanban** to mark the order **Ready**, then inspect **Role 2: Queue Display** and **Role 4: Customer Tracker** (tap *Load Latest Order*).
+   - **Step 5 — Test Zero-Internet & Router-Free Blackout Mode:** Enable **Airplane Mode** on the phone, place another AI order, and complete checkout—the transaction is processed locally by Gemini Nano and stored on-device without internet or an external router. Disable **Airplane Mode** to observe automatic sync to Cloud Firestore.
+   - **Step 6 — Test Cloud AI Analytics:** Open the **Analytics** tab to view revenue/profit charts, AI Business Insights, and the AI WhatsApp Promo Broadcaster.
 
-Nusantara Hybrid POS uses **`package:firebase_ai/firebase_ai.dart`** and **`package:firebase_app_check/firebase_app_check.dart`** at runtime to power hybrid on-device + cloud intelligence:
-
-- **App Check Activation (`lib/main.dart`)**:
-  Immediately after `Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform)`, `FirebaseAppCheck.instance.activate(...)` is invoked with `AndroidDebugProvider()` for Android and `ReCaptchaV3Provider` for Web so Firebase AI Logic requests authenticate cleanly during evaluation.
-- **Runtime Hybrid AI Inference (`lib/services/ai_service.dart`)**:
-  - **AI Smart Natural Order Box**: `AiService.parseNaturalOrder(...)` invokes `FirebaseAI.googleAI()` (with on-device Gemini Nano preference / hybrid fallback to Gemini Flash) to parse natural-language or voice-dictated orders (e.g., *"2 palm sugar latte less ice, 1 croissant, cash 100k"*) into structured menu items, quantities, modifiers, and cash tendered.
-  - **AI Business Insights, Procurement & WhatsApp Promo Copywriting**: `AiService.generateBusinessInsight(...)`, `AiService.generateProcurementAdvice(...)`, and `AiService.generateSmartPromo(...)` call `FirebaseAI.googleAI()` to analyze recent sales & margins, suggest high-margin combo bundles, recommend raw-material restocks, and draft persuasive promotional messages.
-  - **Graceful Offline Fallback**: When running offline or on devices without Gemini Nano runtime support, `AiService` falls back seamlessly to its deterministic local parser and analytics engine so checkout never blocks.
-
----
-
-## 3. Architecture & Key Features
-
-| Layer | Implementation | Key Files |
-| :--- | :--- | :--- |
-| **App Entry & App Check** | `Firebase.initializeApp`, `FirebaseAppCheck.instance.activate`, Firestore offline persistence, 5-role routing | `lib/main.dart` |
-| **Hybrid AI Engine** | `FirebaseAI.googleAI()` runtime inference + on-device/offline fallback | `lib/services/ai_service.dart` |
-| **Local LAN Failover** | Master HTTP server on **Port 8765** + UDP auto-discovery beacon on **Port 8766** for offline Cashier ↔ Kitchen ↔ Queue sync | `lib/services/local_kitchen_bridge.dart` |
-| **Thermal Printing SDK** | Direct Bluetooth Classic SPP ESC/POS (58mm/80mm) & Wi-Fi Port 9100 KOT printing with single-print deduplication | `lib/sdk/nusantara_printer_sdk.dart` |
-| **WhatsApp Automation** | Automated Fonnte / Meta WABA pickup alerts per queue number + in-app **Fonnte QR & 8-Digit Pairing Code** setup | `lib/services/whatsapp_gateway_service.dart`, `lib/screens/settings_screen.dart` |
-| **Multi-Tenant Auth & Backup** | Email OTP login (`mailer`), per-tenant local & Firestore isolation (`/tenants/{tenantId}/...`), Cloud Backup/Restore, Web SaaS Admin (`?admin=true`) | `lib/services/email_auth_service.dart`, `lib/services/cloud_backup_service.dart`, `lib/screens/web_admin_portal_screen.dart` |
-| **English Queue Voice (TTS)** | Native Android `TextToSpeech` (`Locale.US`) calling each ready queue number twice with clear digit spacing | `android/app/src/main/kotlin/com/miya/nusantara_hybrid_pos/MainActivity.kt`, `lib/screens/queue_display_screen.dart` |
-
----
-
-## 4. Setup, Build & Judging Test Instructions
-
-### Prerequisites
-- Flutter SDK (`>=3.13.5`)
-- Android device (USB debugging enabled) or Android Emulator / Chrome
-- Optional runtime keys (see `.env.example`): `MIDTRANS_SERVER_KEY`, `FONNTE_TOKEN`, `RECAPTCHA_V3_SITE_KEY`
-
-### Build & Run
-```bash
-# 1. Install dependencies
-flutter pub get
-
-# 2. Verify static analysis & unit tests
-flutter analyze
-flutter test
-
-# 3. Run on connected Android device (or build APK)
-flutter run
-# Optional compile-time keys:
-# flutter run --dart-define=MIDTRANS_SERVER_KEY=your_sandbox_key --dart-define=FONNTE_TOKEN=your_fonnte_token
-```
-
-### Judging Test Guide
-1. **Sign In (1-Tap Judge Demo or Email OTP)**:
-   - Tap **Judge Demo Sign-In (1-Tap)** (`judge.demo@nusantarapos.app`) for instant isolated evaluation access without waiting for an OTP email, sign in via **Email OTP** (preview OTP code is displayed if Gmail App Password is not configured), or tap **Open Queue Display (No Login Required)** to jump straight to the customer waiting board.
-2. **Switch Between All 5 Roles via the Sidebar**:
-   - Open the top-left **Navigation Drawer (☰)** to switch seamlessly between:
-     1. **Cashier (POS Master)**
-     2. **Queue Display (TV)**
-     3. **Kitchen Kanban (Auto-Print)**
-     4. **Customer (Order Tracker)**
-     5. **Auto-Print & Hardware Hub**
-   - Plus **Menu & Bundles**, **Procurement**, **Analytics & AI**, and **Store & POS Settings**.
-3. **Test Hybrid AI Ordering**:
-   - On the **Cashier** screen, tap a quick sample prompt or type/speak an order in the **Smart AI Natural Order Box** and tap **Process AI Order** to watch items and cash tendered populate automatically.
-4. **Test Airplane Mode Blackout Sync & Offline Printing**:
-   - Enable **Airplane Mode** on the device, place an order in **Cashier**, and complete **Cash** checkout.
-   - The transaction records locally with BOM stock deduction, generates a **Bluetooth ESC/POS thermal receipt**, updates **Kitchen Kanban** and **Queue Display** immediately, and auto-syncs to Cloud Firestore once connectivity returns.
+8. **Build & Run from Source**:
+   - Include clean commands for `flutter pub get`, running with `--dart-define`, and building a clean release APK (`flutter build apk --release --target-platform android-arm64 --no-shrink`).
